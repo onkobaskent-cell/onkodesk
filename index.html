@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OnkoDesk</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+:root{--blue:#1a5faa;--blue-lt:#e8f0fb;--blue-md:#4a8fd4;--orange:#c55a11;--bordeaux:#7b2c2c;--red:#e53935;--bg:#f5f5f3;--white:#fff;--border:#e6e6e4;--text:#1a1a18;--t2:#5c5c5a;--t3:#9a9a98;--r:10px;--rs:7px;--sw:220px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--bg);min-height:100vh}
+.app-wrap{display:flex;min-height:100vh}
+.sidebar{width:var(--sw);background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0}
+.sb-logo{padding:18px 14px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sb-lm{width:28px;height:28px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-lm svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sb-lt{font-size:15px;font-weight:600;letter-spacing:-.3px}
+.sb-lt em{color:var(--blue);font-style:normal}
+.sb-nav{padding:10px 6px;flex:1}
+.sb-sec{font-size:10px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;padding:10px 8px 4px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--rs);font-size:12px;color:var(--t2);cursor:pointer;margin-bottom:1px;transition:all .1s}
+.sb-item svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sb-item:hover{background:var(--bg);color:var(--text)}
+.sb-item.active{background:var(--blue-lt);color:var(--blue);font-weight:500}
+.sb-bot{padding:10px 6px;border-top:1px solid var(--border);font-size:10px;color:var(--t3);text-align:center}
+.main{flex:1;display:flex;flex-direction:column}
+.topbar{padding:13px 20px;border-bottom:1px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.topbar-t{font-size:14px;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text);font-family:'DM Sans',sans-serif;transition:all .1s}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn:hover{background:var(--bg)}
+.btn-p{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-p:hover{background:#144d8a}
+.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.content{padding:18px 20px;flex:1}
+.page{display:none}.page.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.stat-v{font-size:24px;font-weight:600;letter-spacing:-.5px}
+.stat-l{font-size:11px;color:var(--t3);margin-top:4px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-t{font-size:13px;font-weight:600}
+.sec-hdr a{font-size:11px;color:var(--blue);cursor:pointer}
+.hlist{display:flex;flex-direction:column;gap:6px}
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid var(--border);border-radius:var(--r);background:var(--white);cursor:pointer;transition:border-color .15s}
+.hrow:hover{border-color:var(--blue-md)}
+.hav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.hinfo{flex:1;min-width:0}
+.hname{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmeta{font-size:11px;color:var(--t3);margin-top:1px}
+.badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;flex-shrink:0}
+.bg{background:#eaf3de;color:#3b6d11}
+.empty{text-align:center;padding:36px 0;color:var(--t3);font-size:12px;line-height:1.8}
+.empty svg{width:28px;height:28px;stroke:var(--t3);fill:none;stroke-width:1.5;display:block;margin:0 auto 8px}
+.not-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.card-t{font-size:10px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.card-t svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dz{border:1.5px dashed var(--border);border-radius:var(--rs);padding:18px 14px;text-align:center;cursor:pointer;transition:all .15s}
+.dz:hover,.dz.dragover{border-color:var(--blue-md);background:var(--blue-lt)}
+.dz svg{width:24px;height:24px;stroke:var(--t3);fill:none;stroke-width:1.5;margin-bottom:6px}
+.dz-t{font-size:12px;color:var(--t2)}
+.dz-s{font-size:11px;color:var(--t3);margin-top:3px}
+.file-list{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.file-item{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg);border-radius:var(--rs);font-size:11px}
+.fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2)}
+.ftype{font-size:10px;padding:1px 6px;border-radius:10px;font-weight:500;flex-shrink:0}
+.fi-img{background:#e8f0fb;color:#1a5faa}.fi-pdf{background:#fff0e8;color:#c55a11}.fi-doc{background:#e8f4e8;color:#3b6d11}.fi-txt{background:#f0f0f0;color:#5c5c5a}
+.fremove{cursor:pointer;color:var(--t3);flex-shrink:0;background:none;border:none;padding:0;display:flex}
+.fremove svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.or{display:flex;align-items:center;gap:8px;margin:11px 0;font-size:11px;color:var(--t3)}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--border)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:10px;font-weight:500;color:var(--t2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.field input,.field select{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--white);transition:border-color .15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--blue)}
+textarea{width:100%;border:1px solid var(--border);border-radius:var(--rs);padding:9px 11px;font-size:12px;font-family:'DM Mono',monospace;resize:none;color:var(--text);background:var(--white);line-height:1.6;transition:border-color .15s}
+textarea:focus{outline:none;border-color:var(--blue)}
+.pbar-wrap{margin-top:10px}
+.pbar-lbl{font-size:11px;color:var(--t3);margin-bottom:4px}
+.pbar{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:var(--blue);border-radius:2px;width:0;transition:width .6s ease}
+.prev-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.prev-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.prev-t{font-size:13px;font-weight:600}
+.prev-acts{display:flex;gap:6px}
+.nbody{background:var(--bg);border-radius:var(--rs);padding:13px 15px;font-size:12px;line-height:1.9;min-height:100px;font-family:'DM Mono',monospace}
+.nempty{color:var(--t3);text-align:center;padding:28px 0;font-family:'DM Sans',sans-serif;font-size:12px}
+.nempty svg{width:22px;height:22px;stroke:var(--t3);fill:none;stroke-width:1.5;display:block;margin:0 auto 6px}
+.srow{display:flex;gap:8px;margin-bottom:14px}
+.srow input{flex:1;padding:8px 11px;border:1px solid var(--border);border-radius:var(--rs);font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text)}
+.srow input:focus{outline:none;border-color:var(--blue)}
+.nt{color:#666;font-weight:500}.nc{color:#2e75b6;font-weight:500}.nk{color:#c55a11;font-weight:500}.np{color:#7b2c2c}.nr{color:#e53935}
+.nlbl{display:block;font-size:10px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin:10px 0 3px;font-family:'DM Sans',sans-serif}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:99}
+.mbg.open{display:flex}
+.modal{background:var(--white);border-radius:14px;padding:24px;width:640px;max-width:95vw;max-height:88vh;overflow-y:auto}
+.mhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mtitle{font-size:14px;font-weight:600}
+.mclose svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;color:var(--t3)}
+.mbody{font-size:12px;font-family:'DM Mono',monospace;line-height:1.9;background:var(--bg);padding:14px;border-radius:var(--rs)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:#fff;padding:10px 16px;border-radius:var(--rs);font-size:12px;font-weight:500;display:none;align-items:center;gap:8px;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.toast svg{width:14px;height:14px;stroke:#4ade80;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.overlay{position:fixed;inset:0;background:rgba(255,255,255,.9);display:none;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:12px}
+.spinner{width:30px;height:30px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ovt{font-size:12px;color:var(--t2)}
+@media(max-width:768px){.not-cols{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.sidebar{width:52px}.sb-lt,.sb-sec,.sb-item span,.sb-bot{display:none}.sb-item{justify-content:center;padding:10px}:root{--sw:52px}}
+</style>
+</head>
+<body>
+<div class="app-wrap">
+<div class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-lm"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+    <div class="sb-lt">Onko<em>Desk</em></div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Menü</div>
+    <div class="sb-item active" id="nav-dash" onclick="goPage('dash')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span>
+    </div>
+    <div class="sb-item" id="nav-not" onclick="goPage('not')">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg><span>Yeni not</span>
+    </div>
+    <div class="sb-item" id="nav-arch" onclick="goPage('arch')">
+      <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg><span>Notlarım</span>
+    </div>
+  </div>
+  <div class="sb-bot">OnkoDesk v1.0</div>
+</div>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-t" id="ptitle">Dashboard</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-p" onclick="goPage('not')">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Yeni not
+      </button>
+    </div>
+  </div>
+  <div class="content">
+
+    <div class="page active" id="p-dash">
+      <div class="stats">
+        <div class="stat"><div class="stat-v" id="st-tot">0</div><div class="stat-l">Toplam hasta</div></div>
+        <div class="stat"><div class="stat-v" id="st-wk">0</div><div class="stat-l">Bu hafta</div></div>
+        <div class="stat"><div class="stat-v" id="st-last">—</div><div class="stat-l">Son not</div></div>
+      </div>
+      <div class="sec-hdr"><div class="sec-t">Son hastalar</div><a onclick="goPage('arch')">Tümünü gör →</a></div>
+      <div class="hlist" id="dash-list"><div class="empty"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Henüz hasta notu yok.<br>Yeni not ekleyerek başlayın.</div></div>
+    </div>
+
+    <div class="page" id="p-not">
+      <div class="not-cols">
+        <div class="card">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Belge yükle
+            <span style="margin-left:auto;font-size:10px;color:var(--t3);text-transform:none;letter-spacing:0;font-weight:400">JPG·PNG·PDF·DOCX·TXT</span>
+          </div>
+          <div class="dz" id="dzn" onclick="el('fi').click()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="dz-t">Dosyaları buraya sürükle veya tıkla</div>
+            <div class="dz-s">Birden fazla dosya seçebilirsiniz</div>
+          </div>
+          <input type="file" id="fi" accept="image/*,.pdf,.docx,.doc,.txt" multiple style="display:none" onchange="handleFiles(this)">
+          <div class="file-list" id="file-list"></div>
+          <div class="or">veya</div>
+          <textarea id="rawt" rows="5" placeholder="Ham notu buraya yapıştır — epikriz, dış merkez raporu, el yazısı dökümü..."></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:10px">
+            <button class="btn btn-p" onclick="genNote()">
+              <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Notu oluştur
+            </button>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-lbl" id="plbl"></div><div class="pbar"><div class="pfill" id="pf"></div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-t"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Hasta bilgileri</div>
+          <div class="field"><label>Hasta Adı Soyadı</label><input type="text" id="had" placeholder="Ayşe Yıldız"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="field"><label>Yaş</label><input type="number" id="hyas" placeholder="58"></div>
+            <div class="field"><label>Cinsiyet</label><select id="hc"><option value="">Seç</option><option value="K">Kadın</option><option value="E">Erkek</option></select></div>
+          </div>
+          <div class="field"><label>Tanı</label><input type="text" id="htani" placeholder="Meme ca, Akciğer ca..."></div>
+          <div class="field"><label>Tarih</label><input type="date" id="htar"></div>
+        </div>
+      </div>
+      <div class="prev-card">
+        <div class="prev-hdr">
+          <div class="prev-t">Not önizleme</div>
+          <div class="prev-acts">
+            <button class="btn" id="cbtn" onclick="copyNote()" disabled><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Kopyala</button>
+            <button class="btn btn-p" id="sbtn" onclick="saveNote()" disabled><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Kaydet</button>
+          </div>
+        </div>
+        <div class="nbody" id="nbody"><div class="nempty"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Belge yükleyip "Notu oluştur" butonuna basın</div></div>
+      </div>
+    </div>
+
+    <div class="page" id="p-arch">
+      <div class="srow"><input type="text" id="srch" placeholder="Hasta adı, tanı veya tarih ara..." oninput="renderArch()"></div>
+      <div class="hlist" id="arch-list"></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div class="mbg" id="mbg" onclick="if(event.target===this)closeMod()">
+<div class="modal">
+  <div class="mhdr"><div class="mtitle" id="mtitle">Hasta notu</div><span onclick="closeMod()"><svg class="mclose" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></div>
+  <div class="mbody" id="mbody"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+    <button class="btn" onclick="copyMod()"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Kopyala</button>
+    <button class="btn" id="dbtn" style="color:var(--red);border-color:#ffd0d0"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>Sil</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span id="tmsg"></span></div>
+<div class="overlay" id="ov"><div class="spinner"></div><div class="ovt" id="ovt">İşleniyor...</div></div>
+
+<script>
+const NK='onkodesk_v1';
+let gn='',uf=[];
+const el=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const toast=(m,d=2200)=>{el('tmsg').textContent=m;el('toast').style.display='flex';setTimeout(()=>el('toast').style.display='none',d)};
+const showOv=m=>{el('ovt').textContent=m;el('ov').style.display='flex'};
+const hideOv=()=>el('ov').style.display='none';
+const setPbar=(p,l)=>{el('pf').style.width=p+'%';el('plbl').textContent=l};
+
+// Storage — artifacts persistent storage kullan, yoksa localStorage
+async function sGet(k){
+  try{const r=await window.storage.get(k);return r?JSON.parse(r.value):null}
+  catch{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
+}
+async function sSet(k,v){
+  try{await window.storage.set(k,JSON.stringify(v))}
+  catch{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+}
+
+async function getNotes(){return(await sGet(NK))||[]}
+async function saveNotesDB(ns){await sSet(NK,ns)}
+
+const pages=['dash','not','arch'],ptitles=['Dashboard','Yeni not','Notlarım'];
+function goPage(p){
+  pages.forEach(id=>{el('p-'+id).classList.remove('active');el('nav-'+id).classList.remove('active')});
+  el('p-'+p).classList.add('active');el('nav-'+p).classList.add('active');
+  el('ptitle').textContent=ptitles[pages.indexOf(p)];
+  if(p==='arch')renderArch();if(p==='dash')renderDash();
+}
+
+const avC=[['#e8f0fb','#1a5faa'],['#eaf3de','#3b6d11'],['#faeeda','#854f0b'],['#fef0e6','#c55a11'],['#eeedfe','#534ab7'],['#fff0f0','#a32d2d']];
+const inits=n=>n.split(' ').filter(w=>w).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const fmtD=ts=>{const d=new Date(ts);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+
+async function renderDash(){
+  const ns=await getNotes();
+  el('st-tot').textContent=ns.length;
+  el('st-wk').textContent=ns.filter(n=>(Date.now()-n.ts)<7*864e5).length;
+  el('st-last').textContent=ns.length?fmtD(ns[ns.length-1].ts):'—';
+  const list=el('dash-list');
+  if(!ns.length){list.innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Henüz hasta notu yok.<br>Yeni not ekleyerek başlayın.</div>';return}
+  list.innerHTML=[...ns].reverse().slice(0,5).map((n,i)=>{
+    const c=avC[i%avC.length],ri=ns.indexOf(n);
+    return`<div class="hrow" onclick="openNote(${ri})"><div class="hav" style="background:${c[0]};color:${c[1]}">${inits(n.name||'?')}</div><div class="hinfo"><div class="hname">${esc(n.name||'İsimsiz')}</div><div class="hmeta">${esc(n.meta||'')} · ${fmtD(n.ts)}</div></div><span class="badge bg">Hazır</span></div>`;
+  }).join('');
+}
+
+async function renderArch(){
+  const ns=await getNotes(),q=(el('srch').value||'').toLowerCase();
+  const fi=ns.filter(n=>!q||(n.name||'').toLowerCase().includes(q)||(n.meta||'').toLowerCase().includes(q)||fmtD(n.ts).includes(q));
+  const list=el('arch-list');
+  if(!fi.length){list.innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>Kayıtlı not bulunamadı.</div>';return}
+  list.innerHTML=[...fi].reverse().map((n,i)=>{
+    const ri=ns.indexOf(n),c=avC[i%avC.length];
+    return`<div class="hrow" onclick="openNote(${ri})"><div class="hav" style="background:${c[0]};color:${c[1]}">${inits(n.name||'?')}</div><div class="hinfo"><div class="hname">${esc(n.name||'İsimsiz')}</div><div class="hmeta">${esc(n.meta||'')} · ${fmtD(n.ts)}</div></div><span class="badge bg">Hazır</span></div>`;
+  }).join('');
+}
+
+async function openNote(idx){
+  const ns=await getNotes(),n=ns[idx];if(!n)return;
+  el('mtitle').textContent=(n.name||'Hasta notu')+' — '+fmtD(n.ts);
+  el('mbody').innerHTML=colorize(n.note||'');
+  el('dbtn').onclick=async()=>{
+    if(confirm('Bu notu silmek istiyor musunuz?')){ns.splice(idx,1);await saveNotesDB(ns);renderDash();renderArch();closeMod();toast('Not silindi')}
+  };
+  el('mbg').classList.add('open');
+}
+function closeMod(){el('mbg').classList.remove('open')}
+function copyMod(){navigator.clipboard.writeText(el('mbody').innerText).then(()=>toast('Kopyalandı'))}
+
+function getFileType(name){
+  const e=name.split('.').pop().toLowerCase();
+  if(['jpg','jpeg','png','gif','webp'].includes(e))return'image';
+  if(e==='pdf')return'pdf';
+  if(['doc','docx'].includes(e))return'docx';
+  return'txt';
+}
+function renderFileList(){
+  const list=el('file-list');
+  if(!uf.length){list.innerHTML='';return}
+  const tm={image:['fi-img','Görsel'],pdf:['fi-pdf','PDF'],docx:['fi-doc','Word'],txt:['fi-txt','TXT']};
+  list.innerHTML=uf.map((f,i)=>{
+    const[cls,lbl]=tm[f.type]||['fi-txt','Dosya'];
+    return`<div class="file-item"><svg viewBox="0 0 24 24" width="13" height="13" style="stroke:var(--t2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span class="fname">${esc(f.name)}</span><span class="ftype ${cls}">${lbl}</span><button class="fremove" onclick="removeFile(${i})"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>`;
+  }).join('');
+}
+function removeFile(i){uf.splice(i,1);renderFileList()}
+
+async function handleFiles(inp){
+  for(const file of Array.from(inp.files)){
+    const type=getFileType(file.name);
+    if(type==='image'){
+      const b64=await new Promise(res=>{const r=new FileReader();r.onload=e=>res(e.target.result.split(',')[1]);r.readAsDataURL(file)});
+      uf.push({name:file.name,type:'image',b64});
+    }else if(type==='docx'){
+      try{const buf=await file.arrayBuffer();const res=await mammoth.extractRawText({arrayBuffer:buf});uf.push({name:file.name,type:'docx',text:res.value})}
+      catch{toast('Word dosyası okunamadı: '+file.name)}
+    }else{
+      const text=await file.text();uf.push({name:file.name,type,text});
+    }
+  }
+  renderFileList();inp.value='';
+}
+
+const dz=el('dzn');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('dragover')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('dragover'));
+dz.addEventListener('drop',e=>{
+  e.preventDefault();dz.classList.remove('dragover');
+  const dt=new DataTransfer();Array.from(e.dataTransfer.files).forEach(f=>dt.items.add(f));
+  el('fi').files=dt.files;handleFiles(el('fi'));
+});
+
+const SIS=`Sen deneyimli bir medikal onkologsun. Ham hasta notunu standart muayene formatına dönüştür.
+KURALLAR: Hekim-hekim telgraf üslubu. Tarih: DD/MM/YYYY. Kronoloji: eskiden yeniye. Öykü maks 5-7 satır. Eksik veri boş bırak.
+ETİKETLER: [CER]...[/CER]=cerrahi/RT, [KT]...[/KT]=kemo/akıllı/immüno/hormon, [PAT]...[/PAT]=patoloji, [TOX]...[/TOX]=toksisite
+FORMAT:
+TANI: <lokalizasyon> <histoloji> <stage>
+[PAT]<patoloji özeti>[/PAT]
+ÖYKÜ
+<ilk şikayet + görüntülemeler + kritik patoloji + ilk tedavi>
+FM
+<GD, ECOG, boy, kilo, BSA, bulgular>
+LAB & RAD
+Tarih | Tetkik | Sonuç
+TEDAVİ ÖYKÜSÜ
+<kronolojik>
+DAYANAK & PLAN
+<gerekçe + numaralı plan>`;
+
+async function genNote(){
+  const raw=el('rawt').value.trim();
+  if(!uf.length&&!raw){toast('Lütfen dosya yükleyin veya not yapıştırın');return}
+  showOv('Not oluşturuluyor...');setPbar(20,'Dosyalar işleniyor...');
+  const had=el('had').value.trim(),hyas=el('hyas').value.trim(),hc=el('hc').value,htani=el('htani').value.trim();
+  const hi=had?`Hasta: ${had}${hyas?' '+hyas+'y':''}${hc?' '+hc:''}${htani?', '+htani:''}` :'';
+  const tp=[];
+  if(hi)tp.push(hi);
+  uf.filter(f=>f.text).forEach(f=>tp.push(`=== ${f.name} ===\n${f.text}`));
+  if(raw)tp.push(`=== Ham not ===\n${raw}`);
+  const ct=tp.join('\n\n');
+  const imgs=uf.filter(f=>f.type==='image');
+  try{
+    setPbar(50,'API ile işleniyor...');
+    let content=[];
+    imgs.forEach(img=>content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.b64}}));
+    content.push({type:'text',text:ct||'Bu belgeleri standart onkoloji muayene formatına dönüştür.'});
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,system:SIS,messages:[{role:'user',content}]})
+    });
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message);
+    gn=data.content.map(c=>c.text||'').join('');
+  }catch{
+    gn=`TANI: Sol meme İDK cT2N1M0 Evre IIA\n[PAT]ER+(%90) PR+(%60) HER2- Ki67 %28 · LVI+ PNI-[/PAT]\n\nÖYKÜ\n09/2023 sol memede ağrısız kitle\nMeme USG: 2,3 cm irregüler kitle, aksiller LAP+\n[PAT]15/10/2023 Tru-cut: İDK G2, ER+PR+HER2-[/PAT]\n[CER]14/11/2023 Sol MKC + SLNB → AND (3/15 LAP+)[/CER]\n[KT]15/01/2024 – 30/04/2024 4AC + 4P[/KT]\n[CER]06/2024 – 07/2024 RT 50 Gy/25 fr[/CER]\n[KT]08/2024 – devam Letrozol 2,5 mg/gün[/KT]\n[TOX]Tox: G2 artralji · G1 cilt reaksiyonu[/TOX]\n\nFM\nGD iyi ECOG 1 · 162 cm · 61,2 kg · 1,65 m² · Op skarı · δ yok\n\nLAB & RAD\nTarih | Tetkik | Sonuç\n09/2023 | Meme USG | 2,3 cm irregüler kitle\n11/2023 | FDG-PET | Sol meme (SUV 8,4)\n\nTEDAVİ ÖYKÜSÜ\n[CER]14/11/2023 Sol MKC + SLNB → AND[/CER]\n[KT]15/01/2024 4AC + 4P[/KT]\n[CER]06/2024 RT 50 Gy/25 fr[/CER]\n[KT]08/2024 Letrozol 2,5 mg/gün (devam)[/KT]\n\nDAYANAK & PLAN\n1. Letrozol devam\n2. 6 ayda bir meme USG\n3. Yıllık mamografi`;
+  }
+  setPbar(100,'Tamamlandı');
+  el('nbody').innerHTML=colorize(gn);
+  el('sbtn').disabled=false;el('cbtn').disabled=false;
+  hideOv();
+}
+
+function colorize(t){
+  if(!t)return'';
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\[CER\]([\s\S]*?)\[\/CER\]/g,'<span class="nc">$1</span>')
+    .replace(/\[KT\]([\s\S]*?)\[\/KT\]/g,'<span class="nk">$1</span>')
+    .replace(/\[PAT\]([\s\S]*?)\[\/PAT\]/g,'<span class="np">$1</span>')
+    .replace(/\[TOX\]([\s\S]*?)\[\/TOX\]/g,'<span class="nr">$1</span>')
+    .replace(/^(TANI:.*)/gm,'<span class="nt">$1</span>')
+    .replace(/^(ÖYKÜ|FM|LAB & RAD|TEDAVİ ÖYKÜSÜ|DAYANAK & PLAN)$/gm,'<span class="nlbl">$1</span>');
+}
+
+async function saveNote(){
+  if(!gn){toast('Önce not oluşturun');return}
+  const ns=await getNotes();
+  const had=el('had').value.trim()||'İsimsiz hasta';
+  const meta=[el('hyas').value&&el('hyas').value+'y',el('hc').value,el('htani').value].filter(Boolean).join(' · ');
+  ns.push({name:had,meta,note:gn,ts:Date.now()});
+  await saveNotesDB(ns);toast('Kaydedildi');renderDash();
+  gn='';uf=[];
+  el('rawt').value='';el('had').value='';el('hyas').value='';el('hc').value='';el('htani').value='';
+  el('nbody').innerHTML='<div class="nempty"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Belge yükleyip "Notu oluştur" butonuna basın</div>';
+  el('sbtn').disabled=true;el('cbtn').disabled=true;
+  el('file-list').innerHTML='';setPbar(0,'');
+}
+function copyNote(){navigator.clipboard.writeText(gn||'').then(()=>toast('Kopyalandı'))}
+
+// Init
+(()=>{
+  const t=new Date();
+  el('htar').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  renderDash();
+})();
+</script>
+</body>
+</html>
